@@ -1,0 +1,62 @@
+penet_node:
+  ros__parameters:
+
+    image_topic: "/kitti/image/color/left" #"/camera/color/image_raw"
+    lidar_topic: "/kitti/point_cloud" #"/points_raw"
+
+    # Outputs
+    depth_topic: "/penet/depth_masked"                       # sensor_msgs/Image 32FC1 meters (masked to targets)
+    masked_image_topic: "/penet/masked_image"                # sensor_msgs/Image rgb8 (visual)
+    score_map_topic: "/penet/score_map"                      # sensor_msgs/Image 32FC3 (score0..2)
+
+    depth_points_cam_topic: "/penet/depth_points_cam"                       # PointCloud2 (11 float32 fields)
+    depth_points_cam_segmented_topic: "/penet/depth_points_cam_segmented"   # PointCloud2 (11 float32 fields)
+    fused_points_topic: "/penet/fused_points"                               # PointCloud2 (11 float32 fields)
+
+    # Camera intrinsics for the incoming image resolution
+    fx: 721.5377
+    fy: 721.5377
+    cx: 609.5593
+    cy: 172.8540
+    
+    image_width: 1216
+    image_height: 352
+
+    # LiDAR -> Camera transform (row-major 4x4)
+    # T_lidar_to_cam: [1.0, 0.0, 0.0, 0.0,
+    #                  0.0, 1.0, 0.0, 0.0,
+    #                  0.0, 0.0, 1.0, 0.0,
+    #                  0.0, 0.0, 0.0, 1.0]
+    T_lidar_to_cam: [
+                      -0.0015960994, -0.9999162467, -0.0128404363, -0.0223667089,
+                      -0.0052706457,  0.0128486955, -0.9999035522, -0.0596789068,
+                      0.9999847900, -0.0015282672, -0.0052907123, -0.3325489988,
+                      0.0,           0.0,           0.0,            1.0
+                    ]
+
+
+    # PENet checkpoint
+    checkpoint_path: "/root/ros2_ws/src/penet_ros2/checkpoint/pe.pth.tar" #"/path/to/checkpoint.pth.tar"
+    network_model: "c2" #"e"
+    allow_unsafe_checkpoint_load: true
+
+    # Depth limits
+    min_depth: 0.01
+    max_depth: 70.5
+
+    # Segmentation
+    seg_score_thresh: 0.8
+    seg_mask_thresh: 0.8
+    segmented_keep_thresh: 0.8
+
+    # Backprojection
+    backproject_stride: 2
+
+    # Score channel mapping (COCO)
+    # score0: car+truck (3,8)
+    # score1: person (1)
+    # score2: (optional) cyclist proxy: bicycle (2) + (optional) motorcycle (4)
+    score2_use_motorcycle: false
+
+    # Device
+    device: "cuda"   # "cuda" or "cpu"
